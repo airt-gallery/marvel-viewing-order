@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="airt-id" content="marvel-viewing-order-tracker">
+<meta name="airt-version" content="1.0">
+<title>Marvel viewing-order tracker</title>
+<style>
+:root{--bg:#edf0f5;--card:#fff;--ink:#18202f;--soft:#5b6478;--line:#dce1ea;--acc:#1f4fa3;--warm:#e2672c;--ok:#1f8a52;--film:#e7eefb;--filmink:#1f4fa3;--ser:#fdeee4;--serink:#b04a17}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{max-width:560px;margin:0 auto;padding:14px 14px 2px}
+h1{margin:0;font-size:23px;letter-spacing:-.4px;line-height:1.12}
+.fan{display:inline-block;margin-top:5px;font-size:12px;font-weight:700;color:#7a5b00;background:#fff4cc;border:1px solid #ecd78a;border-radius:99px;padding:2px 9px}
+main{max-width:560px;margin:0 auto;padding:4px 12px 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin:8px 0}
+button{font:inherit;border:0;cursor:pointer}
+.prog{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.prog b{font-size:28px;font-weight:900;letter-spacing:-.5px}
+.prog span{font-size:14px;color:var(--soft);font-weight:700}
+.bar{height:10px;background:#e3e7f0;border-radius:9px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--warm));border-radius:9px;transition:width .35s}
+.split{font-size:13px;color:var(--soft);font-weight:700;margin-top:6px}
+.next{margin-top:6px;font-size:15px}
+.next b{color:var(--acc)}
+.done-all{color:var(--ok);font-weight:800}
+.seg{display:flex;background:#e1e6ef;border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;border-radius:11px;background:transparent;font-weight:800;font-size:14.5px;color:var(--soft);padding:0 4px}
+.seg button.on{background:var(--acc);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tip{font-size:13px;color:var(--soft);margin:7px 2px 0}
+h2{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;margin:16px 4px 6px}
+h2 small{font-size:13px;color:var(--soft);font-weight:800}
+h2.full small{color:var(--ok)}
+.ep{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 0 8px;cursor:pointer;transition:background .2s}
+.ep.seen{background:#f0f8f3;border-color:#bfe3cc}
+.ep.up{box-shadow:0 0 0 3px var(--warm)}
+.num{width:36px;height:36px;border-radius:11px;background:#e4eaf6;color:var(--acc);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
+.seen .num{background:#d6efe0;color:var(--ok)}
+.mid{flex:1;min-width:0}
+.ti{font-weight:800;font-size:16.5px;line-height:1.2}
+.seen .ti{color:#3c5a48}
+.meta{font-size:12.5px;color:var(--soft);font-weight:700;margin-top:3px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.kind{font-size:11px;font-weight:900;letter-spacing:.3px;border-radius:7px;padding:1px 6px;text-transform:uppercase}
+.kind.f{background:var(--film);color:var(--filmink)}
+.kind.s{background:var(--ser);color:var(--serink)}
+.blurb{font-size:13.5px;color:var(--soft);margin-top:3px}
+.tick{width:46px;height:46px;border-radius:14px;border:2px solid #c7cedc;background:#fff;flex:none;font-size:24px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center}
+.seen .tick{background:var(--ok);border-color:var(--ok)}
+.pop{animation:pp .45s}
+@keyframes pp{0%{transform:scale(1)}35%{transform:scale(1.15)}100%{transform:scale(1)}}
+.empty{text-align:center;color:var(--ok);font-weight:800;padding:18px 8px}
+#reset{width:100%;min-height:48px;border-radius:14px;background:#fff;border:2px solid #cdd4e3;color:var(--acc);font-weight:800;font-size:16px}
+#reset.sure{background:#b42f2f;border-color:#b42f2f;color:#fff}
+.parent{font-size:13px;color:#5b4a12;background:#fff8e0;border:1px solid #f0e0a8;border-radius:14px;padding:8px 11px;margin:10px 0 0}
+.note{font-size:12.5px;color:var(--soft);text-align:center;margin:14px 6px 0;line-height:1.45}
+</style>
+</head>
+<body>
+<header>
+ <h1>Marvel viewing-order tracker</h1><span class="fan">Unofficial fan reference</span>
+</header>
+<main>
+ <div class="card" id="progress">
+  <div class="prog"><b id="count">0 of 50</b><span id="pct">0% watched</span></div>
+  <div class="bar"><i id="fill" style="width:0"></i></div>
+  <div class="split" id="split"></div>
+  <div class="next" id="next"></div>
+ </div>
+ <div class="card">
+  <div class="seg" id="seg">
+   <button type="button" data-v="all">Everything</button>
+   <button type="button" data-v="films">Films only</button>
+   <button type="button" data-v="todo">Still to watch</button>
+  </div>
+  <p class="tip">The live-action films and Disney+ series in the order they came out, grouped by phase. Titles made for adults are left out.</p>
+ </div>
+ <div id="list"></div>
+ <h2>Start again</h2>
+ <button id="reset" type="button">Clear all ticks</button>
+ <p class="parent">For parents: this list leaves out titles rated MA15+ or R, but many of the others are rated M, with action violence and some scary moments. Check each title's classification before watching with younger kids.</p>
+ <p class="note">An unofficial fan reference made for fun, in our own words. Titles and release years are listed as facts. Marvel and all related names are trade marks of Marvel Characters, Inc., part of The Walt Disney Company. Not affiliated with, sponsored by or endorsed by Marvel or Disney. Your ticks are saved on this device only.</p>
+</main>
+<script>
+(function(){
+"use strict";
+var KEY="marvel-viewing-order-tracker-data";
+// Titles, release years, phases and film/series are facts; the one-line notes are our own words.
+var PHASES=[
+ {id:"p1",t:"Phase One"},{id:"p2",t:"Phase Two"},{id:"p3",t:"Phase Three"},
+ {id:"p4",t:"Phase Four"},{id:"p5",t:"Phase Five"},{id:"p6",t:"Phase Six"}
+];
+var EPS=[
+ {id:"m01",p:"p1",k:"f",t:"Iron Man",y:2008,n:"A weapons maker builds a suit of armour to escape, then decides to do some good."},
+ {id:"m02",p:"p1",k:"f",t:"The Incredible Hulk",y:2008,n:"A scientist on the run tries to cure the giant green side of himself that appears when he's angry."},
+ {id:"m03",p:"p1",k:"f",t:"Iron Man 2",y:2010,n:"Everyone now knows who's inside the armour, and a rival wants a suit of his own."},
+ {id:"m04",p:"p1",k:"f",t:"Thor",y:2011,n:"A proud prince from another realm lands on Earth without his powers and has to earn them back."},
+ {id:"m05",p:"p1",k:"f",t:"Captain America: The First Avenger",y:2011,n:"A small but brave young man becomes a super-soldier during the Second World War."},
+ {id:"m06",p:"p1",k:"f",t:"The Avengers",y:2012,n:"Earth's heroes team up for the first time to stop an invasion of New York."},
+ {id:"m07",p:"p2",k:"f",t:"Iron Man 3",y:2013,n:"Tony Stark has to rely on his wits when a mystery enemy strikes close to home."},
+ {id:"m08",p:"p2",k:"f",t:"Thor: The Dark World",y:2013,n:"Thor teams up with his tricky brother against an ancient enemy from the dark."},
+ {id:"m09",p:"p2",k:"f",t:"Captain America: The Winter Soldier",y:2014,n:"Cap finds out that not everyone in the spy agency he works for is on his side."},
+ {id:"m10",p:"p2",k:"f",t:"Guardians of the Galaxy",y:2014,n:"A crew of space misfits, including a talking raccoon and a walking tree, become unlikely heroes."},
+ {id:"m11",p:"p2",k:"f",t:"Avengers: Age of Ultron",y:2015,n:"A robot meant to protect the world goes very wrong, and the team has to fix it."},
+ {id:"m12",p:"p2",k:"f",t:"Ant-Man",y:2015,n:"A reformed thief learns to shrink to the size of an ant for one big job."},
+ {id:"m13",p:"p3",k:"f",t:"Captain America: Civil War",y:2016,n:"The heroes split into two sides over who should be in charge of them."},
+ {id:"m14",p:"p3",k:"f",t:"Doctor Strange",y:2016,n:"A brilliant surgeon loses the use of his hands and finds a world of magic instead."},
+ {id:"m15",p:"p3",k:"f",t:"Guardians of the Galaxy Vol. 2",y:2017,n:"The space misfits learn more about where their leader really comes from."},
+ {id:"m16",p:"p3",k:"f",t:"Spider-Man: Homecoming",y:2017,n:"A teenage hero juggles high school, homework and his first big villain."},
+ {id:"m17",p:"p3",k:"f",t:"Thor: Ragnarok",y:2017,n:"Thor is stranded on a junkyard planet and has to race home to save his people."},
+ {id:"m18",p:"p3",k:"f",t:"Black Panther",y:2018,n:"A new king returns to his hidden, high-tech homeland and faces a challenger."},
+ {id:"m19",p:"p3",k:"f",t:"Avengers: Infinity War",y:2018,n:"Heroes from across the universe join forces against their most powerful enemy yet."},
+ {id:"m20",p:"p3",k:"f",t:"Ant-Man and the Wasp",y:2018,n:"Two shrinking heroes team up for a rescue mission into a tiny world."},
+ {id:"m21",p:"p3",k:"f",t:"Captain Marvel",y:2019,n:"An air force flyer with amazing powers pieces together her past, back in the 1990s."},
+ {id:"m22",p:"p3",k:"f",t:"Avengers: Endgame",y:2019,n:"The big finale of the first saga, as the heroes try one last plan."},
+ {id:"m23",p:"p3",k:"f",t:"Spider-Man: Far From Home",y:2019,n:"A school trip to Europe gets very complicated for a teenage hero."},
+ {id:"m24",p:"p4",k:"s",t:"WandaVision",y:2021,n:"A couple with powers live in a sitcom-style town where nothing is quite as it seems."},
+ {id:"m25",p:"p4",k:"s",t:"The Falcon and the Winter Soldier",y:2021,n:"Two old allies team up on a mission and think hard about who should carry the shield."},
+ {id:"m26",p:"p4",k:"s",t:"Loki",s:"Season 1",y:2021,n:"The trickster brother is caught by an agency that looks after the flow of time."},
+ {id:"m27",p:"p4",k:"f",t:"Black Widow",y:2021,n:"A spy goes back to face her past and the family she grew up with."},
+ {id:"m28",p:"p4",k:"f",t:"Shang-Chi and the Legend of the Ten Rings",y:2021,n:"A young man in San Francisco is pulled back into the world he tried to leave behind."},
+ {id:"m29",p:"p4",k:"f",t:"Eternals",y:2021,n:"Ancient beings who have quietly watched over Earth for thousands of years reunite."},
+ {id:"m30",p:"p4",k:"s",t:"Hawkeye",y:2021,n:"An archer and his biggest young fan team up over a very busy Christmas in New York."},
+ {id:"m31",p:"p4",k:"f",t:"Spider-Man: No Way Home",y:2021,n:"A teenage hero asks for a magic favour, and it goes very wrong."},
+ {id:"m32",p:"p4",k:"s",t:"Moon Knight",y:2022,n:"A shy museum shop worker finds out he's mixed up with an ancient Egyptian god."},
+ {id:"m33",p:"p4",k:"f",t:"Doctor Strange in the Multiverse of Madness",y:2022,n:"Doctor Strange crosses into other universes to protect a girl who can travel between them."},
+ {id:"m34",p:"p4",k:"s",t:"Ms. Marvel",y:2022,n:"A superhero-mad teen from New Jersey suddenly gets powers of her own."},
+ {id:"m35",p:"p4",k:"f",t:"Thor: Love and Thunder",y:2022,n:"Thor comes out of retirement to stop a villain who's hunting the gods."},
+ {id:"m36",p:"p4",k:"s",t:"She-Hulk: Attorney at Law",y:2022,n:"A lawyer who can turn into a Hulk tries to hold on to her day job."},
+ {id:"m37",p:"p4",k:"f",t:"Black Panther: Wakanda Forever",y:2022,n:"Wakanda mourns its king and meets a powerful kingdom hidden under the sea."},
+ {id:"m38",p:"p5",k:"f",t:"Ant-Man and the Wasp: Quantumania",y:2023,n:"The shrinking family is pulled into a strange world far below the smallest scale."},
+ {id:"m39",p:"p5",k:"f",t:"Guardians of the Galaxy Vol. 3",y:2023,n:"The space crew go on a mission to save one of their own."},
+ {id:"m40",p:"p5",k:"s",t:"Secret Invasion",y:2023,n:"A veteran spy comes back to Earth to find shape-shifters hiding among us."},
+ {id:"m41",p:"p5",k:"s",t:"Loki",s:"Season 2",y:2023,n:"Loki slips between moments in time as he tries to save the time agency."},
+ {id:"m42",p:"p5",k:"f",t:"The Marvels",y:2023,n:"Three heroes with light-based powers swap places every time they use them."},
+ {id:"m43",p:"p5",k:"s",t:"Agatha All Along",y:2024,n:"A witch who has lost her powers sets off down a magical road with a new coven."},
+ {id:"m44",p:"p5",k:"f",t:"Captain America: Brave New World",y:2025,n:"A new Captain America takes up the shield and is caught up in a political plot."},
+ {id:"m45",p:"p5",k:"f",t:"Thunderbolts*",y:2025,n:"A team of misfits and former villains is thrown together for an unusual mission."},
+ {id:"m46",p:"p5",k:"s",t:"Ironheart",y:2025,n:"A young inventor builds her own suit of armour back home in Chicago."},
+ {id:"m47",p:"p6",k:"f",t:"The Fantastic Four: First Steps",y:2025,n:"A family of four space explorers with powers protect their retro-future world."},
+ {id:"m48",p:"p6",k:"s",t:"Wonder Man",y:2026,n:"A struggling actor with secret powers goes after the lead role in a superhero film."},
+ {id:"m49",p:"p6",k:"f",t:"Spider-Man: Brand New Day",y:2026,n:"A grown-up Spider-Man starts a new chapter as a solo hero in New York."},
+ {id:"m50",p:"p6",k:"s",t:"VisionQuest",y:2026,n:"The synthetic hero Vision sets out to discover who he really is."}
+];
+var TOTAL=EPS.length, st=load(), sureTimer=null;
+function blank(){return {view:"all",seen:{}};}
+function ep(id){for(var i=0;i<EPS.length;i++)if(EPS[i].id===id)return EPS[i];}
+function okView(v){return v==="todo"||v==="films"?v:"all";}
+function load(){
+ try{var d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d&&d.seen&&typeof d.seen==="object"&&!Array.isArray(d.seen)){
+   var r={};EPS.forEach(function(e){if(d.seen[e.id]===true)r[e.id]=true;});
+   return {view:okView(d.view),seen:r};}
+ }catch(e){}
+ return blank();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function seenCount(list){return (list||EPS).filter(function(e){return st.seen[e.id];}).length;}
+function full(e){return e.t+(e.s?" ("+e.s+")":"");}
+function nextId(){for(var i=0;i<EPS.length;i++){var e=EPS[i];if(st.view==="films"&&e.k!=="f")continue;if(!st.seen[e.id])return e.id;}return null;}
+function shows(e){return st.view==="all"||(st.view==="films"&&e.k==="f")||(st.view==="todo"&&!st.seen[e.id]);}
+function render(pop){
+ var n=seenCount(), nx=nextId(), html="";
+ var films=EPS.filter(function(e){return e.k==="f";}), ser=EPS.filter(function(e){return e.k==="s";});
+ Array.prototype.forEach.call($("seg").children,function(b){b.classList.toggle("on",b.dataset.v===st.view);});
+ $("count").textContent=n+" of "+TOTAL;
+ $("pct").textContent=Math.round(n/TOTAL*100)+"% watched";
+ $("fill").style.width=(n/TOTAL*100)+"%";
+ $("split").textContent="Films "+seenCount(films)+" of "+films.length+" · Series "+seenCount(ser)+" of "+ser.length;
+ $("next").innerHTML=nx?'Up next: <b>'+esc(full(ep(nx)))+'</b>':'<span class="done-all">'+(st.view==="films"?"All "+films.length+" films":"All "+TOTAL)+' watched. Well done!</span>';
+ PHASES.forEach(function(p){
+  var all=EPS.filter(function(e){return e.p===p.id;}), k=seenCount(all);
+  var show=all.filter(shows);
+  if(!show.length)return;
+  html+='<h2 data-phase="'+p.id+'"'+(k===all.length?' class="full"':'')+'>'+esc(p.t)+'<small>'+k+' of '+all.length+'</small></h2>';
+  show.forEach(function(e){var r=!!st.seen[e.id],i=EPS.indexOf(e)+1;
+   html+='<div class="ep'+(r?" seen":"")+(e.id===nx?" up":"")+'" data-id="'+e.id+'" role="checkbox" aria-checked="'+r+'" tabindex="0">'+
+    '<div class="num">'+i+'</div><div class="mid"><div class="ti">'+esc(e.t)+'</div>'+
+    '<div class="meta"><span class="kind '+e.k+'">'+(e.k==="f"?"Film":"Series")+'</span>'+(e.s?esc(e.s)+' · ':'')+e.y+(e.id===nx?' · up next':'')+'</div><div class="blurb">'+esc(e.n)+'</div></div>'+
+    '<div class="tick'+(pop===e.id?" pop":"")+'">'+(r?"✓":"")+'</div></div>';});
+ });
+ if(!html)html='<div class="empty">Nothing left to watch. Time for a rewatch!</div>';
+ $("list").innerHTML=html;
+}
+function toggle(id){if(!ep(id))return;if(st.seen[id])delete st.seen[id];else st.seen[id]=true;save();render(id);}
+function setView(v){st.view=okView(v);save();render();}
+function resetAll(){st={view:"all",seen:{}};save();render();}
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest("button");
+ if(b&&b.dataset.v){setView(b.dataset.v);return;}
+ if(b&&b.id==="reset"){
+  if(b.classList.contains("sure")){clearTimeout(sureTimer);b.classList.remove("sure");b.textContent="Clear all ticks";resetAll();}
+  else{b.classList.add("sure");b.textContent="Tap again to clear all "+TOTAL;sureTimer=setTimeout(function(){b.classList.remove("sure");b.textContent="Clear all ticks";},4000);}
+  return;
+ }
+ var e=ev.target.closest(".ep"); if(e)toggle(e.dataset.id);
+});
+document.addEventListener("keydown",function(ev){
+ var e=ev.target.closest&&ev.target.closest(".ep");
+ if(e&&(ev.key===" "||ev.key==="Enter")){ev.preventDefault();var id=e.dataset.id;toggle(id);var el=document.querySelector('.ep[data-id="'+id+'"]');if(el)el.focus();}
+});
+window.MarvelTracker={
+ toggle:toggle,setView:setView,reset:resetAll,next:nextId,
+ state:function(){return JSON.parse(JSON.stringify(st));},
+ example:function(){var r={};EPS.slice(0,12).forEach(function(e){r[e.id]=true;});st={view:"all",seen:r};save();render();},
+ clearAll:function(){try{localStorage.removeItem(KEY);}catch(e){}st=blank();render();}
+};
+render();
+})();
+</script>
+</body>
+</html>
